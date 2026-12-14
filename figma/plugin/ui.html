@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SIAKAD UI ke Figma</title>
+<style>
+  :root {
+    --tosca: #1aa898;
+    --tosca-2: #0d8375;
+    --tosca-soft: #e3f5f2;
+    --kuning: #f2bc1e;
+    --merah: #c62828;
+    --bg: var(--figma-color-bg, #ffffff);
+    --bg-2: var(--figma-color-bg-secondary, #f6f8f8);
+    --teks: var(--figma-color-text, #121a19);
+    --teks-2: var(--figma-color-text-secondary, #5a6968);
+    --garis: var(--figma-color-border, #e2ebea);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font: 12px/1.45 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--teks);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    padding: 13px 16px 0;
+    border-bottom: 1px solid var(--garis);
+    background: linear-gradient(120deg, #0d8375, #1aa898 65%, #26b5a5);
+    color: #fff;
+  }
+  header .kicker { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .85; font-weight: 700; }
+  header h1 { margin: 2px 0 3px; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+  header p { margin: 0 0 10px; font-size: 11px; opacity: .92; }
+  .tabs { display: flex; gap: 4px; }
+  .tabs button {
+    flex: 0 0 auto; border: 0; border-radius: 8px 8px 0 0;
+    background: rgba(255,255,255,.14); color: #fff;
+    padding: 7px 12px; font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .tabs button.on { background: var(--bg); color: var(--tosca-2); }
+  main { flex: 1; overflow: auto; padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .panel { display: none; flex-direction: column; gap: 12px; }
+  .panel.on { display: flex; }
+  .drop {
+    border: 1.5px dashed var(--garis);
+    border-radius: var(--radius);
+    padding: 16px 14px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--bg-2);
+    transition: border-color .15s, background .15s;
+  }
+  .drop.over { border-color: var(--tosca); background: var(--tosca-soft); }
+  .drop b { display: block; font-size: 12px; margin-bottom: 2px; }
+  .drop span { color: var(--teks-2); font-size: 11px; }
+  .drop .pilih { margin-top: 8px; display: flex; gap: 6px; justify-content: center; }
+  .drop .pilih button {
+    flex: 0 0 auto; border: 1px solid var(--garis); background: var(--bg); color: var(--teks);
+    border-radius: 7px; padding: 5px 9px; font: inherit; font-size: 10.5px; font-weight: 600; cursor: pointer;
+  }
+  .drop .pilih button:hover { border-color: var(--tosca); color: var(--tosca-2); }
+  .ringkas { display: none; gap: 8px; grid-template-columns: repeat(3, 1fr); }
+  .ringkas.on { display: grid; }
+  .ringkas div { background: var(--bg-2); border: 1px solid var(--garis); border-radius: 10px; padding: 8px 10px; }
+  .ringkas small { display: block; color: var(--teks-2); font-size: 10px; }
+  .ringkas b { font-size: 16px; font-weight: 800; }
+  .opsi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .opsi label { display: flex; flex-direction: column; gap: 4px; font-size: 10px; color: var(--teks-2); font-weight: 600; }
+  select, input[type="number"] {
+    font: inherit; color: var(--teks);
+    background: var(--bg-2);
+    border: 1px solid var(--garis);
+    border-radius: 8px;
+    padding: 6px 8px;
+    width: 100%;
+  }
+  .daftar { display: none; flex-direction: column; gap: 8px; }
+  .daftar.on { display: flex; }
+  .kelompok { border: 1px solid var(--garis); border-radius: 10px; overflow: hidden; }
+  .kelompok > h2 {
+    margin: 0; padding: 7px 10px; font-size: 11px; font-weight: 700;
+    background: var(--bg-2); border-bottom: 1px solid var(--garis);
+    display: flex; justify-content: space-between; gap: 8px;
+  }
+  .kelompok > h2 span { color: var(--teks-2); font-weight: 600; }
+  .baris {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 10px; border-top: 1px solid color-mix(in srgb, var(--garis) 55%, transparent);
+    font-size: 11px;
+  }
+  .baris:first-of-type { border-top: 0; }
+  .baris .nama { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .baris .ukuran { color: var(--teks-2); font-size: 9.5px; white-space: nowrap; }
+  .titik { width: 8px; height: 8px; border-radius: 50%; background: var(--garis); flex: none; }
+  .baris[data-status="done"] .titik { background: var(--tosca); }
+  .baris[data-status="error"] .titik { background: var(--merah); }
+  .baris[data-status="run"] .titik { background: var(--kuning); animation: pulsa 1s infinite; }
+  @keyframes pulsa { 50% { opacity: .35; } }
+  .baris[data-status="error"] .nama { color: var(--merah); }
+  .baris .alat { color: var(--teks-2); font-size: 9.5px; }
+  .progres { height: 6px; border-radius: 999px; background: var(--bg-2); overflow: hidden; display: none; }
+  .progres.on { display: block; }
+  .progres i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--tosca-2), var(--tosca)); transition: width .2s; }
+  .catatan { font-size: 10px; color: var(--teks-2); }
+  .catatan b { color: var(--teks); }
+  footer { padding: 10px 16px 14px; border-top: 1px solid var(--garis); display: flex; gap: 8px; background: var(--bg); }
+  button { font-family: inherit; }
+  footer button {
+    font: inherit; font-weight: 700; border-radius: 9px; border: 1px solid transparent;
+    padding: 9px 12px; cursor: pointer; flex: 1;
+  }
+  footer button.utama { background: var(--tosca); color: #fff; }
+  footer button.utama:hover { background: var(--tosca-2); }
+  footer button.utama:disabled { opacity: .45; cursor: not-allowed; }
+  footer button.ghost { background: transparent; border-color: var(--garis); color: var(--teks); flex: 0 0 auto; }
+  .pesan { display: none; border-radius: 9px; padding: 8px 10px; font-size: 11px; }
+  .pesan.on { display: block; }
+  .pesan.err { background: #fdeaea; color: #8f1d1d; border: 1px solid #f4c7c7; }
+  .pesan.ok { background: var(--tosca-soft); color: #0b5f55; border: 1px solid #bfe6e0; }
+  .mini { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .mini button {
+    border: 1px solid var(--garis); background: var(--bg); color: var(--teks-2);
+    border-radius: 7px; padding: 4px 8px; font: inherit; font-size: 10px; cursor: pointer;
+  }
+  .mini button:hover { color: var(--merah); border-color: #f0b9b9; }
+  code { font-size: .9em; background: var(--bg-2); padding: 1px 4px; border-radius: 4px; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="kicker">SIAKAD · Sains Data UPN Veteran Jatim</div>
+    <h1>UI ke Figma</h1>
+    <p id="subjudul">Impor 81 layar UI final sebagai layer Figma yang bisa diedit.</p>
+    <div class="tabs">
+      <button data-tab="json" class="on">UI Asli (editable)</button>
+      <button data-tab="png">Screenshot (arsip)</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= PNG ================= -->
+    <section class="panel" id="panel-png">
+      <div class="drop" id="pngDrop">
+        <b>Pilih folder <code>UI_SIAKAD</code></b>
+        <span>Tarik folder ke sini, atau pilih lewat tombol. Struktur subfolder jadi halaman Figma.</span>
+        <div class="pilih">
+          <button type="button" id="pngPickFolder">Pilih folder…</button>
+          <button type="button" id="pngPickFiles">Pilih beberapa file…</button>
+        </div>
+        <input type="file" id="pngFolder" webkitdirectory directory multiple accept="image/*" />
+        <input type="file" id="pngFiles" multiple accept="image/png,image/jpeg,image/webp" />
+      </div>
+
+      <div class="ringkas" id="pngRingkas">
+        <div><small>Gambar</small><b id="pngJumlah">0</b></div>
+        <div><small>Halaman</small><b id="pngHalaman">0</b></div>
+        <div><small>Total</small><b id="pngTotal">–</b></div>
+      </div>
+
+      <div class="opsi">
+        <label>Kolom
+          <select id="pngKolom">
+            <option value="2">2 kolom</option>
+            <option value="3" selected>3 kolom</option>
+            <option value="4">4 kolom</option>
+            <option value="1">1 kolom</option>
+          </select>
+        </label>
+        <label>Jarak antar frame (px)
+          <input type="number" id="pngGap" value="80" min="16" max="240" step="8" />
+        </label>
+      </div>
+
+      <div class="mini" id="pngMini" style="display:none">
+        <span class="catatan" id="pngInfo"></span>
+        <button type="button" id="pngReset">Kosongkan</button>
+      </div>
+
+      <div class="progres" id="pngProgres"><i></i></div>
+      <div class="pesan" id="pngPesan"></div>
+      <div class="daftar" id="pngDaftar"></div>
+
+      <div class="catatan">
+        Hasilnya berupa <b>frame berisi gambar</b> (tidak bisa diedit per elemen), ukuran 1:1 sesuai screenshot.
+        Nama frame mengikuti nama file, mis. <code>01 · Login</code>.
+      </div>
+    </section>
+
+    <!-- ================= JSON ================= -->
+    <section class="panel on" id="panel-json">
+      <div class="drop" id="jsonDrop">
+        <b>Pilih 81 file JSON hasil capture UI asli</b>
+        <span>Ada di <code>D:\siakad-figma\json</code> — pilih semua sekaligus (Ctrl+A).</span>
+        <div class="pilih">
+          <button type="button" id="jsonPick">Pilih file…</button>
+        </div>
+        <input type="file" id="jsonFiles" accept=".json,application/json" multiple />
+      </div>
+
+      <div class="ringkas" id="jsonRingkas">
+        <div><small>Layar</small><b id="jsonJumlah">0</b></div>
+        <div><small>Halaman</small><b id="jsonHalaman">0</b></div>
+        <div><small>Ukuran</small><b id="jsonUkuran">–</b></div>
+      </div>
+
+      <div class="opsi">
+        <label>Kolom desktop
+          <select id="jsonKolom">
+            <option value="1">1 kolom</option>
+            <option value="2" selected>2 kolom</option>
+            <option value="3">3 kolom</option>
+          </select>
+        </label>
+        <label>Jarak antar frame (px)
+          <input type="number" id="jsonGap" value="80" min="24" max="240" step="8" />
+        </label>
+      </div>
+
+      <div class="mini" id="jsonMini" style="display:none">
+        <span class="catatan" id="jsonInfo"></span>
+        <button type="button" id="jsonReset">Kosongkan</button>
+      </div>
+
+      <div class="progres" id="jsonProgres"><i></i></div>
+      <div class="pesan" id="jsonPesan"></div>
+      <div class="daftar" id="jsonDaftar"></div>
+
+      <div class="catatan">
+        Mode ini memakai capture DOM dari aplikasi Django asli, jadi teks/bentuk/tombol menjadi layer
+        Figma yang bisa diedit. JSON ada di <code>D:\siakad-figma\json</code> (81 file).
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <button class="ghost" id="tutup">Tutup</button>
+    <button class="utama" id="render" disabled>Render ke Figma</button>
+  </footer>
+
+<script>
+  const $ = sel => document.querySelector(sel);
+  const state = {
+    tab: 'json',
+    png: { items: [], running: false },
+    json: { items: [], running: false },
+  };
+  const pending = new Map();
+  let seq = 0;
+
+  const GROUP_ORDER = ['01 Publik', '02 Mahasiswa', '03 Dosen', '04 Superadmin'];
+  const GROUP_MAP = {
+    '1_publik': '01 Publik',
+    '2_mahasiswa': '02 Mahasiswa',
+    '3_dosen': '03 Dosen',
+    '4_superadmin': '04 Superadmin',
+  };
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function toast(tab, text, kind) {
+    const el = $(tab === 'png' ? '#pngPesan' : '#jsonPesan');
+    el.className = 'pesan on ' + (kind || 'ok');
+    el.textContent = text;
+  }
+
+  function clearToast(tab) {
+    $(tab === 'png' ? '#pngPesan' : '#jsonPesan').className = 'pesan';
+  }
+
+  function setTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    $('#panel-png').classList.toggle('on', tab === 'png');
+    $('#panel-json').classList.toggle('on', tab === 'json');
+    $('#subjudul').textContent = tab === 'png'
+      ? 'Impor screenshot UI final (frame berisi gambar, tidak editable).'
+      : 'Impor UI asli sebagai layer Figma yang bisa diedit.';
+    updateRenderButton();
+  }
+
+  function updateRenderButton() {
+    const s = state[state.tab];
+    const n = s.items.length;
+    const label = state.tab === 'png' ? 'Render ke Figma' : 'Render layer ke Figma';
+    $('#render').textContent = s.running ? 'Sedang render…' : (n ? `${label} (${n})` : label);
+    $('#render').disabled = !n || s.running;
+  }
+
+  function groupOrder(a, b) {
+    const ia = GROUP_ORDER.indexOf(a), ib = GROUP_ORDER.indexOf(b);
+    if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    return a.localeCompare(b, 'id');
+  }
+
+  function groupBy(items) {
+    const map = new Map();
+    for (const it of items) {
+      if (!map.has(it.group)) map.set(it.group, []);
+      map.get(it.group).push(it);
+    }
+    return [...map.entries()].sort((a, b) => groupOrder(a[0], b[0]));
+  }
+
+  function layout(items, cols, gap) {
+    for (const [, list] of groupBy(items)) {
+      const w = Math.max(...list.map(i => i.width)) + gap;
+      const ys = new Array(cols).fill(0);
+      for (const item of list) {
+        let k = 0;
+        for (let i = 1; i < cols; i++) if (ys[i] < ys[k] - 0.5) k = i;
+        item.x = k * w;
+        item.y = ys[k];
+        ys[k] += item.height + gap;
+      }
+    }
+  }
+
+  function send(type, item) {
+    return new Promise(resolve => {
+      pending.set(item.id, resolve);
+      parent.postMessage({ pluginMessage: { type, item } }, '*');
+    });
+  }
+
+  window.onmessage = event => {
+    const msg = event.data.pluginMessage;
+    if (!msg) return;
+    if (msg.type === 'item-done' || msg.type === 'item-error') {
+      const resolve = pending.get(msg.id);
+      if (resolve) {
+        pending.delete(msg.id);
+        resolve({ ok: msg.type === 'item-done', message: msg.message, warnings: msg.warnings });
+      }
+    }
+  };
+
+  /* =============================== PNG =============================== */
+
+  function prettyName(fileName) {
+    const base = fileName.replace(/\.[^.]+$/, '');
+    const m = base.match(/^(\d+)[_\- ]+(.*)$/);
+    const num = m ? m[1] : '';
+    const rest = (m ? m[2] : base).replace(/[_\-]+/g, ' ').trim();
+    const title = rest.replace(/\b\w/g, c => c.toUpperCase());
+    return num ? `${num} · ${title}` : title;
+  }
+
+  function guessFolder(rel) {
+    const parts = String(rel || '').replace(/\\/g, '/').split('/').filter(Boolean);
+    return parts.length >= 2 ? parts[parts.length - 2] : '';
+  }
+
+  function imageSize(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve({ width: img.naturalWidth, height: img.naturalHeight }); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('gagal baca gambar')); };
+      img.src = url;
+    });
+  }
+
+  async function addPngEntries(entries) {
+    clearToast('png');
+    let added = 0, skipped = 0;
+    for (const entry of entries) {
+      const file = entry.file;
+      if (!/\.(png|jpe?g|webp)$/i.test(file.name)) { skipped++; continue; }
+      const rel = entry.rel || file.webkitRelativePath || file.name;
+      if (state.png.items.some(i => i.key === rel)) { skipped++; continue; }
+      let size;
+      try { size = await imageSize(file); } catch { skipped++; continue; }
+
+      const folder = guessFolder(rel);
+      const group = GROUP_MAP[folder] || folder || 'Impor';
+      state.png.items.push({
+        id: 'p' + (++seq),
+        key: rel,
+        file,
+        group,
+        folder,
+        name: file.name,
+        label: prettyName(file.name),
+        width: size.width,
+        height: size.height,
+        status: 'idle',
+        error: '',
+      });
+      added++;
+    }
+
+    state.png.items.sort((a, b) => groupOrder(a.group, b.group) || a.label.localeCompare(b.label, 'id', { numeric: true }));
+    refreshPng();
+    if (added) toast('png', `${added} gambar dimuat${skipped ? `, ${skipped} dilewati` : ''}.`, 'ok');
+    else if (skipped) toast('png', 'Tidak ada gambar baru yang valid.', 'err');
+  }
+
+  function refreshPng() {
+    const items = state.png.items;
+    const groups = groupBy(items);
+    $('#pngJumlah').textContent = items.length;
+    $('#pngHalaman').textContent = groups.length;
+    const bytes = items.reduce((s, i) => s + (i.file?.size || 0), 0);
+    $('#pngTotal').textContent = bytes ? (bytes / 1048576).toFixed(1) + ' MB' : '–';
+    $('#pngRingkas').classList.toggle('on', items.length > 0);
+    $('#pngDaftar').classList.toggle('on', items.length > 0);
+    $('#pngMini').style.display = items.length ? 'flex' : 'none';
+    $('#pngInfo').textContent = groups.length ? `${items.length} gambar · ${groups.length} halaman Figma` : '';
+    renderPngList(groups);
+    updateRenderButton();
+  }
+
+  function renderPngList(groups) {
+    const gs = groups || groupBy(state.png.items);
+    $('#pngDaftar').innerHTML = gs.map(([g, list]) => {
+      const rows = list.map(item => `
+        <div class="baris" data-status="${item.status}" title="${esc(item.error || '')}">
+          <span class="titik"></span>
+          <span class="nama">${esc(item.label)}</span>
+          <span class="ukuran">${item.width}×${item.height}</span>
+          <span class="alat">${item.status === 'done' ? 'selesai' : item.status === 'error' ? 'gagal' : item.status === 'run' ? '…' : ''}</span>
+        </div>`).join('');
+      return `<section class="kelompok"><h2>${esc(g)} <span>${list.length} gambar</span></h2>${rows}</section>`;
+    }).join('');
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(String(fr.result).split(',')[1] || '');
+      fr.onerror = () => reject(fr.error || new Error('gagal baca file'));
+      fr.readAsDataURL(file);
+    });
+  }
+
+  async function renderPng() {
+    const s = state.png;
+    if (!s.items.length || s.running) return;
+    clearToast('png');
+    const cols = Math.max(1, Math.min(4, Number($('#pngKolom').value) || 3));
+    const gap = Math.max(16, Number($('#pngGap').value) || 80);
+    layout(s.items, cols, gap);
+    s.running = true;
+    s.done = 0;
+    s.failed = 0;
+    $('#pngProgres').classList.add('on');
+    $('#pngProgres i').style.width = '0%';
+    updateRenderButton();
+
+    for (const item of s.items) {
+      item.status = 'run';
+      renderPngList();
+      try {
+        const base64 = await fileToBase64(item.file);
+        const res = await send('render-image', {
+          id: item.id,
+          name: item.name,
+          label: item.label,
+          group: item.group,
+          x: item.x,
+          y: item.y,
+          width: item.width,
+          height: item.height,
+          base64,
+        });
+        if (res.ok) { item.status = 'done'; s.done++; }
+        else { item.status = 'error'; item.error = res.message; s.failed++; }
+      } catch (e) {
+        item.status = 'error';
+        item.error = String((e && e.message) || e);
+        s.failed++;
+      }
+      const pct = Math.round(((s.done + s.failed) / s.items.length) * 100);
+      $('#pngProgres i').style.width = pct + '%';
+      renderPngList();
+    }
+
+    s.running = false;
+    updateRenderButton();
+    parent.postMessage({ pluginMessage: { type: 'all-done', count: s.done, failed: s.failed } }, '*');
+    if (s.failed) toast('png', `Selesai. ${s.done} berhasil, ${s.failed} gagal. Arahkan kursor ke baris merah untuk detail.`, 'err');
+    else toast('png', `Selesai. ${s.done} gambar dibuat sebagai frame Figma.`, 'ok');
+  }
+
+  /* =============================== JSON =============================== */
+
+  async function addJsonFiles(fileList) {
+    clearToast('json');
+    const files = [...fileList].filter(f => f.name.toLowerCase().endsWith('.json'));
+    let added = 0, skipped = 0;
+    for (const file of files) {
+      let doc;
+      try { doc = JSON.parse(await file.text()); } catch { skipped++; continue; }
+      if (!doc || doc.version !== 1 || !doc.root || !doc.root.bounds) { skipped++; continue; }
+      const meta = doc.siakad || {};
+      const base = file.name.replace(/\.json$/i, '');
+      if (state.json.items.some(i => i.slug === (meta.slug || base) && i.variant === (meta.variant || 'desktop'))) { skipped++; continue; }
+      state.json.items.push({
+        id: 'j' + (++seq),
+        slug: meta.slug || base,
+        variant: meta.variant || 'desktop',
+        name: meta.name || base,
+        label: meta.name || base,
+        group: meta.group || 'Impor',
+        width: Math.round(doc.root.bounds.width),
+        height: Math.round(doc.root.bounds.height),
+        doc,
+        status: 'idle',
+        error: '',
+      });
+      added++;
+    }
+    state.json.items.sort((a, b) => groupOrder(a.group, b.group) || a.label.localeCompare(b.label, 'id', { numeric: true }));
+    renumberJson();
+    refreshJson();
+    if (added) toast('json', `${added} file dimuat${skipped ? `, ${skipped} dilewati` : ''}.`, 'ok');
+    else if (skipped) toast('json', 'Tidak ada file JSON valid.', 'err');
+  }
+
+  function renumberJson() {
+    const counters = {};
+    for (const item of state.json.items) {
+      // Nama yang sudah punya nomor sendiri (mis. "01 · Login") dibiarkan apa adanya.
+      if (/^\d+\s*·/.test(item.name)) {
+        item.label = item.name;
+        continue;
+      }
+      counters[item.group] = (counters[item.group] || 0) + 1;
+      item.label = String(counters[item.group]).padStart(2, '0') + ' · ' + item.name;
+    }
+  }
+
+  function refreshJson() {
+    const items = state.json.items;
+    const groups = groupBy(items);
+    $('#jsonJumlah').textContent = items.length;
+    $('#jsonHalaman').textContent = groups.length;
+    const widths = items.filter(i => i.width >= 700).map(i => i.width);
+    $('#jsonUkuran').textContent = widths.length ? Math.round(Math.max(...widths)) + ' px' : (items[0] ? items[0].width + ' px' : '–');
+    $('#jsonRingkas').classList.toggle('on', items.length > 0);
+    $('#jsonDaftar').classList.toggle('on', items.length > 0);
+    $('#jsonMini').style.display = items.length ? 'flex' : 'none';
+    $('#jsonInfo').textContent = groups.length ? `${items.length} layar · ${groups.length} halaman Figma` : '';
+    renderJsonList(groups);
+    updateRenderButton();
+  }
+
+  function renderJsonList(groups) {
+    const gs = groups || groupBy(state.json.items);
+    $('#jsonDaftar').innerHTML = gs.map(([g, list]) => {
+      const rows = list.map(item => `
+        <div class="baris" data-status="${item.status}" title="${esc(item.error || '')}">
+          <span class="titik"></span>
+          <span class="nama">${esc(item.label || item.name)}</span>
+          <span class="ukuran">${Math.round(item.width)}×${Math.round(item.height)}</span>
+          <span class="alat">${item.status === 'done' ? 'selesai' : item.status === 'error' ? 'gagal' : item.status === 'run' ? '…' : ''}</span>
+        </div>`).join('');
+      return `<section class="kelompok"><h2>${esc(g)} <span>${list.length} layar</span></h2>${rows}</section>`;
+    }).join('');
+  }
+
+  async function renderJson() {
+    const s = state.json;
+    if (!s.items.length || s.running) return;
+    clearToast('json');
+    const cols = Math.max(1, Math.min(4, Number($('#jsonKolom').value) || 2));
+    const gap = Math.max(16, Number($('#jsonGap').value) || 80);
+    layout(s.items, cols, gap);
+    s.running = true;
+    s.done = 0;
+    s.failed = 0;
+    $('#jsonProgres').classList.add('on');
+    $('#jsonProgres i').style.width = '0%';
+    updateRenderButton();
+
+    for (const item of s.items) {
+      item.status = 'run';
+      renderJsonList();
+      try {
+        const res = await send('render-item', {
+          id: item.id,
+          label: item.label,
+          name: item.name,
+          group: item.group,
+          x: item.x,
+          y: item.y,
+          doc: item.doc,
+        });
+        if (res.ok) { item.status = 'done'; s.done++; }
+        else { item.status = 'error'; item.error = res.message; s.failed++; }
+      } catch (e) {
+        item.status = 'error';
+        item.error = String((e && e.message) || e);
+        s.failed++;
+      }
+      const pct = Math.round(((s.done + s.failed) / s.items.length) * 100);
+      $('#jsonProgres i').style.width = pct + '%';
+      renderJsonList();
+    }
+
+    s.running = false;
+    updateRenderButton();
+    parent.postMessage({ pluginMessage: { type: 'all-done', count: s.done, failed: s.failed } }, '*');
+    if (s.failed) toast('json', `Selesai. ${s.done} berhasil, ${s.failed} gagal.`, 'err');
+    else toast('json', `Selesai. ${s.done} layar dibuat sebagai layer Figma.`, 'ok');
+  }
+
+  /* =============================== input & event =============================== */
+
+  async function entriesFromDataTransfer(dt) {
+    const out = [];
+    const items = dt.items ? [...dt.items] : [];
+    const walk = async (entry, path) => {
+      if (entry.isFile) {
+        const file = await new Promise((res, rej) => entry.file(res, rej));
+        out.push({ file, rel: path + file.name });
+      } else if (entry.isDirectory) {
+        const reader = entry.createReader();
+        let batch;
+        do {
+          batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+          for (const e of batch) await walk(e, path + entry.name + '/');
+        } while (batch.length);
+      }
+    };
+    if (items.length && items[0].webkitGetAsEntry) {
+      for (const it of items) {
+        const entry = it.webkitGetAsEntry();
+        if (entry) await walk(entry, '');
+      }
+    } else {
+      for (const f of dt.files) out.push({ file: f, rel: f.webkitRelativePath || f.name });
+    }
+    return out;
+  }
+
+  function wireDrop(dropEl, handler) {
+    for (const ev of ['dragenter', 'dragover']) {
+      dropEl.addEventListener(ev, e => { e.preventDefault(); dropEl.classList.add('over'); });
+    }
+    for (const ev of ['dragleave', 'drop']) {
+      dropEl.addEventListener(ev, e => { e.preventDefault(); dropEl.classList.remove('over'); });
+    }
+    dropEl.addEventListener('drop', async e => {
+      if (!e.dataTransfer) return;
+      const entries = await entriesFromDataTransfer(e.dataTransfer);
+      handler(entries);
+    });
+  }
+
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+  $('#pngPickFolder').addEventListener('click', e => { e.stopPropagation(); $('#pngFolder').click(); });
+  $('#pngPickFiles').addEventListener('click', e => { e.stopPropagation(); $('#pngFiles').click(); });
+  $('#pngFolder').addEventListener('change', e => { addPngEntries([...e.target.files].map(f => ({ file: f, rel: f.webkitRelativePath || f.name }))); e.target.value = ''; });
+  $('#pngFiles').addEventListener('change', e => { addPngEntries([...e.target.files].map(f => ({ file: f, rel: f.webkitRelativePath || f.name }))); e.target.value = ''; });
+  wireDrop($('#pngDrop'), entries => addPngEntries(entries));
+
+  $('#jsonPick').addEventListener('click', e => { e.stopPropagation(); $('#jsonFiles').click(); });
+  $('#jsonFiles').addEventListener('change', e => { addJsonFiles(e.target.files); e.target.value = ''; });
+  wireDrop($('#jsonDrop'), entries => addJsonFiles(entries.map(x => x.file)));
+
+  $('#pngReset').addEventListener('click', () => {
+    if (!confirm('Kosongkan daftar gambar?')) return;
+    state.png.items = [];
+    $('#pngProgres').classList.remove('on');
+    refreshPng();
+  });
+  $('#jsonReset').addEventListener('click', () => {
+    if (!confirm('Kosongkan daftar JSON?')) return;
+    state.json.items = [];
+    $('#jsonProgres').classList.remove('on');
+    refreshJson();
+  });
+
+  $('#render').addEventListener('click', () => { state.tab === 'png' ? renderPng() : renderJson(); });
+  $('#tutup').addEventListener('click', () => parent.postMessage({ pluginMessage: { type: 'close' } }, '*'));
+
+  setTab('json');
+  refreshPng();
+</script>
+</body>
+</html>

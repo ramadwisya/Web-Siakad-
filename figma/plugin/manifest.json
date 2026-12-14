@@ -1,0 +1,13 @@
+{
+  "name": "SIAKAD UI ke Figma",
+  "id": "siakad-web-ke-figma",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "reasoning": "Semua gambar dan SVG sudah tertanam (base64) di file JSON hasil capture, jadi plugin tidak butuh jaringan."
+  }
+}

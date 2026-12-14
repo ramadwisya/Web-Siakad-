@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipe SIAKAD Sains Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="demobar"><div class="demobar__in">
+  <span><span class="demobar__tag">PROTOTIPE</span> data contoh, tidak terhubung database</span>
+  <label>Masuk cepat sebagai
+    <select id="cepat" aria-label="Masuk cepat sebagai peran">
+      <option value="">pilih peran…</option>
+      <option value="25083010007">Mahasiswa (sem. 3)</option>
+      <option value="198503122010122001">Dosen wali + pengampu</option>
+      <option value="198901152015041001">Admin Prodi</option>
+      <option value="199002202016032002">Staf Keuangan</option>
+    </select>
+  </label>
+  <button type="button" data-act="kotak-email" id="btn-email">Email simulasi (0)</button>
+  <button type="button" data-act="reset">Reset data demo</button>
+</div></div>
+<header class="topbar top"><div class="topbar__in" id="topbar"></div></header>
+<main id="app" tabindex="-1"></main>
+<nav class="bn" id="bn" aria-label="Navigasi utama (HP)"></nav>
+<div id="lapis"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

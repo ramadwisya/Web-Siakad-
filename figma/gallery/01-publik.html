@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 Publik · SIAKAD UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: light; }
+  html, body { margin: 0; }
+  body {
+    font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #121a19; background: #f1f7f7;
+    padding: 48px 56px 72px;
+  }
+  .kepala { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+  .kepala .pra { display: inline-flex; align-items: center; gap: 8px; background: #f2bc1e; color: #10302d; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+  .kepala h1 { margin: 0 0 4px; font-size: 34px; line-height: 1.15; letter-spacing: -.02em; }
+  .kepala p { margin: 0; color: #5a6968; font-size: 14px; }
+  .kepala .jumlah { text-align: right; color: #5a6968; font-size: 12px; white-space: nowrap; }
+  .kepala .jumlah b { display: block; font-size: 34px; line-height: 1; color: #0d8375; letter-spacing: -.02em; }
+  .grid { display: grid; grid-template-columns: repeat(4, 720px); gap: 44px 32px; align-items: start; }
+  .layar { margin: 0; }
+  .layar figcaption {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+    padding: 10px 2px; margin-bottom: 8px;
+  }
+  .layar figcaption b { font-size: 16px; letter-spacing: -.01em; }
+  .layar figcaption span { color: #5a6968; font-size: 11px; }
+  .layar img {
+    display: block; width: 720px; height: auto;
+    background: #fff; border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(18,26,25,.06), 0 10px 28px rgba(18,26,25,.08);
+  }
+  .catatan { margin-top: 40px; color: #5a6968; font-size: 12px; }
+</style>
+</head>
+<body>
+  <header class="kepala">
+    <div>
+      <span class="pra">SIAKAD · Sains Data UPN Veteran Jatim</span>
+      <h1>Publik &amp; Auth</h1>
+      <p>01 Publik · impor halaman ini ke Figma web (html.to.design).</p>
+    </div>
+    <div class="jumlah"><b>4</b>layar</div>
+  </header>
+  <main class="grid">
+    <figure class="layar" id="01_login">
+      <figcaption><b>01 · Login</b><span>1_publik/01_login.png · 1440×900</span></figcaption>
+      <img src="img/1_publik/01_login.png" width="720" height="450" alt="01 · Login">
+    </figure>
+    <figure class="layar" id="02_lupa_password">
+      <figcaption><b>02 · Lupa Password</b><span>1_publik/02_lupa_password.png · 1440×900</span></figcaption>
+      <img src="img/1_publik/02_lupa_password.png" width="720" height="450" alt="02 · Lupa Password">
+    </figure>
+    <figure class="layar" id="03_pengumuman">
+      <figcaption><b>03 · Pengumuman</b><span>1_publik/03_pengumuman.png · 1440×1086</span></figcaption>
+      <img src="img/1_publik/03_pengumuman.png" width="720" height="543" alt="03 · Pengumuman">
+    </figure>
+    <figure class="layar" id="04_pengumuman_detail">
+      <figcaption><b>04 · Pengumuman Detail</b><span>1_publik/04_pengumuman_detail.png · 1440×900</span></figcaption>
+      <img src="img/1_publik/04_pengumuman_detail.png" width="720" height="450" alt="04 · Pengumuman Detail">
+    </figure>
+  </main>
+  <p class="catatan">Halaman 01 Publik — 4 layar, gambar tampil 720 px (sumber 1440 px, tetap tajam saat di-zoom).</p>
+</body>
+</html>
